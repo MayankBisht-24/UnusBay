@@ -1,0 +1,683 @@
+---
+export interface CategoryLink {
+  description: string;
+  href: string;
+  label: string;
+}
+
+export interface Props {
+  categories?: CategoryLink[];
+  githubUrl?: string;
+}
+
+const {
+  categories = [],
+  githubUrl = "https://github.com",
+} = Astro.props;
+---
+
+<header class="site-header" data-site-header>
+  <div class="site-header__inner container-shell">
+    <a class="brand" href="/" aria-label="UnusBay home">
+      <span class="brand__mark" aria-hidden="true">U</span>
+      <span class="brand__name">UnusBay</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <a class="nav-link" href="/">Home</a>
+      <details class="category-menu">
+        <summary class="nav-link nav-link--summary">
+          Categories
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
+            <path d="m6 8 4 4 4-4" />
+          </svg>
+        </summary>
+        <div class="category-menu__panel">
+          <p class="category-menu__title">Tool categories</p>
+          {categories.length > 0 ? (
+            <ul class="category-list">
+              {categories.map((category) => (
+                <li>
+                  <a class="category-link" href={category.href}>
+                    <span>{category.label}</span>
+                    <small>{category.description}</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="category-menu__empty">Categories will appear when tools are published.</p>
+          )}
+        </div>
+      </details>
+    </nav>
+
+    <div class="site-header__actions">
+      <button class="header-action search-trigger" type="button" aria-label="Search tools" data-search-trigger>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
+        <span class="desktop-only">Search</span>
+        <kbd class="search-shortcut desktop-only" aria-hidden="true">/</kbd>
+      </button>
+
+      <button class="header-action header-action--icon" type="button" aria-label="Switch to dark theme" data-theme-toggle>
+        <svg class="theme-icon theme-icon--sun" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg class="theme-icon theme-icon--moon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />
+        </svg>
+      </button>
+
+      <a class="header-action github-link desktop-github" href={githubUrl} target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+          <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3.3-.4 6.8-1.6 6.8-7A5.4 5.4 0 0 0 19.4 4 5 5 0 0 0 19.3.5S18.2.1 15 1.8a13.4 13.4 0 0 0-6 0C5.8.1 4.7.5 4.7.5A5 5 0 0 0 4.6 4a5.4 5.4 0 0 0-1.4 3.7c0 5.3 3.5 6.5 6.8 6.9A4.8 4.8 0 0 0 9 18v4" />
+          <path d="M9 19c-3 .9-3-1.5-4.2-2" />
+        </svg>
+        <span>GitHub</span>
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+
+      <button class="header-action header-action--icon menu-trigger" type="button" aria-expanded="false" aria-controls="mobile-navigation" aria-label="Open navigation menu" data-menu-trigger>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+          <path class="menu-icon__open" d="M4 7h16M4 12h16M4 17h16" />
+          <path class="menu-icon__close" d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation" hidden data-mobile-nav>
+    <div class="mobile-nav__inner container-shell">
+      <a class="mobile-nav__link" href="/">Home</a>
+      <details class="mobile-categories">
+        <summary class="mobile-nav__link">
+          Categories
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
+            <path d="m6 8 4 4 4-4" />
+          </svg>
+        </summary>
+        {categories.length > 0 ? (
+          <ul class="mobile-category-list">
+            {categories.map((category) => (
+              <li><a href={category.href}>{category.label}</a></li>
+            ))}
+          </ul>
+        ) : (
+          <p class="mobile-nav__empty">Categories will appear when tools are published.</p>
+        )}
+      </details>
+      <a class="mobile-nav__link" href={githubUrl} target="_blank" rel="noopener noreferrer">
+        GitHub
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    </div>
+  </nav>
+</header>
+
+<dialog class="search-dialog" aria-labelledby="search-dialog-title" data-search-dialog>
+  <div class="search-dialog__header">
+    <div>
+      <h2 id="search-dialog-title">Search UnusBay</h2>
+      <p>Find a tool by name or category.</p>
+    </div>
+    <button class="dialog-close" type="button" aria-label="Close search" data-search-close>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </svg>
+    </button>
+  </div>
+  <label class="search-field">
+    <span class="visually-hidden">Search tools</span>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </svg>
+    <input type="search" placeholder="Search tools…" autocomplete="off" data-search-input />
+  </label>
+  <div class="search-dialog__empty" role="status">
+    <p>No tools have been published yet.</p>
+    <span>Search will become available with the first tool.</span>
+  </div>
+</dialog>
+
+<script>
+  const root = document.documentElement;
+  const themeButtons = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]");
+  const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+  const getResolvedTheme = (): "dark" | "light" =>
+    root.classList.contains("theme-dark") ||
+    (!root.classList.contains("theme-light") && colorScheme.matches)
+      ? "dark"
+      : "light";
+
+  const updateThemeControls = (): void => {
+    const currentTheme = getResolvedTheme();
+    const nextTheme = currentTheme === "dark" ? "light" : "dark";
+    root.dataset.resolvedTheme = currentTheme;
+    themeButtons.forEach((button) => {
+      button.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
+      button.setAttribute("aria-pressed", String(currentTheme === "dark"));
+    });
+  };
+
+  themeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const nextTheme = getResolvedTheme() === "dark" ? "light" : "dark";
+      root.classList.toggle("theme-dark", nextTheme === "dark");
+      root.classList.toggle("theme-light", nextTheme === "light");
+      try {
+        localStorage.setItem("unusbay-theme", nextTheme);
+      } catch {
+        // The selected theme still applies for this page when storage is unavailable.
+      }
+      updateThemeControls();
+    });
+  });
+
+  colorScheme.addEventListener("change", updateThemeControls);
+  updateThemeControls();
+
+  const menuButton = document.querySelector<HTMLButtonElement>("[data-menu-trigger]");
+  const mobileNavigation = document.querySelector<HTMLElement>("[data-mobile-nav]");
+
+  const closeMenu = (): void => {
+    if (!menuButton || !mobileNavigation) return;
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "Open navigation menu");
+    mobileNavigation.hidden = true;
+  };
+
+  menuButton?.addEventListener("click", () => {
+    if (!mobileNavigation) return;
+    const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+    menuButton.setAttribute("aria-expanded", String(!isOpen));
+    menuButton.setAttribute("aria-label", isOpen ? "Open navigation menu" : "Close navigation menu");
+    mobileNavigation.hidden = isOpen;
+  });
+
+  mobileNavigation?.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) closeMenu();
+  });
+
+  window.matchMedia("(min-width: 48rem)").addEventListener("change", (event) => {
+    if (event.matches) closeMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !mobileNavigation?.hidden) {
+      closeMenu();
+      menuButton?.focus();
+    }
+  });
+
+  const searchDialog = document.querySelector<HTMLDialogElement>("[data-search-dialog]");
+  const searchInput = searchDialog?.querySelector<HTMLInputElement>("[data-search-input]");
+  const searchTriggers = document.querySelectorAll<HTMLButtonElement>("[data-search-trigger]");
+  const searchClose = searchDialog?.querySelector<HTMLButtonElement>("[data-search-close]");
+
+  const openSearch = (): void => {
+    if (!searchDialog) return;
+    searchDialog.showModal();
+    searchInput?.focus();
+  };
+
+  searchTriggers.forEach((trigger) => trigger.addEventListener("click", openSearch));
+  searchClose?.addEventListener("click", () => searchDialog?.close());
+  searchDialog?.addEventListener("click", (event) => {
+    if (event.target === searchDialog) searchDialog.close();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const target = event.target as HTMLElement;
+    if (event.key === "/" && !target.matches("input, textarea, select, [contenteditable='true']")) {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    z-index: 50;
+    top: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-subtle) 85%, transparent);
+    background: color-mix(in srgb, var(--surface-page) 88%, transparent);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
+
+  .site-header__inner {
+    display: flex;
+    min-height: 4rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .brand {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text-primary);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-tight);
+    text-decoration: none;
+  }
+
+  .brand:hover {
+    color: var(--text-primary);
+  }
+
+  .brand__mark {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(145deg, var(--color-indigo-500), var(--color-indigo-700));
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+    font-size: var(--font-size-sm);
+  }
+
+  .brand__name {
+    font-size: var(--font-size-lg);
+  }
+
+  .desktop-nav,
+  .desktop-only,
+  .desktop-github {
+    display: none;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .header-action {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .header-action:hover {
+    background: var(--surface-subtle);
+    color: var(--text-primary);
+  }
+
+  .header-action--icon {
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+
+  .theme-icon--moon,
+  :global([data-resolved-theme="dark"]) .theme-icon--sun,
+  .menu-icon__close {
+    display: none;
+  }
+
+  :global([data-resolved-theme="dark"]) .theme-icon--moon,
+  .menu-trigger[aria-expanded="true"] .menu-icon__close {
+    display: block;
+  }
+
+  .menu-trigger[aria-expanded="true"] .menu-icon__open {
+    display: none;
+  }
+
+  .mobile-nav {
+    border-top: 1px solid var(--border-subtle);
+    background: var(--surface-page);
+    box-shadow: var(--shadow-md);
+  }
+
+  .mobile-nav[hidden] {
+    display: none;
+  }
+
+  .mobile-nav__inner {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-3) var(--space-5);
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .mobile-nav__link:hover {
+    background: var(--surface-subtle);
+    color: var(--text-primary);
+  }
+
+  .mobile-categories summary {
+    list-style: none;
+  }
+
+  .mobile-categories summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-categories[open] summary svg {
+    transform: rotate(180deg);
+  }
+
+  .mobile-category-list {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-1) var(--space-3) var(--space-2) var(--space-6);
+    list-style: none;
+  }
+
+  .mobile-category-list a {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .mobile-nav__empty {
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  .search-dialog {
+    width: min(calc(100% - (2 * var(--gutter))), 36rem);
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .search-dialog::backdrop {
+    background: var(--surface-overlay);
+    backdrop-filter: blur(4px);
+  }
+
+  .search-dialog__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+
+  .search-dialog__header h2 {
+    font-size: var(--font-size-xl);
+  }
+
+  .search-dialog__header p {
+    margin-top: var(--space-1);
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  .dialog-close {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .dialog-close:hover {
+    background: var(--surface-subtle);
+    color: var(--text-primary);
+  }
+
+  .search-field {
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    gap: var(--space-3);
+    margin-inline: var(--space-5);
+    padding-inline: var(--space-4);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background: var(--surface-default);
+    color: var(--text-tertiary);
+  }
+
+  .search-field:focus-within {
+    border-color: var(--focus-ring);
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  .search-field input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-primary);
+  }
+
+  .search-field input::placeholder {
+    color: var(--text-tertiary);
+    opacity: 1;
+  }
+
+  .search-dialog__empty {
+    padding: var(--space-8) var(--space-5);
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  .search-dialog__empty p {
+    color: var(--text-primary);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .search-dialog__empty span {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--font-size-sm);
+  }
+
+  @media (min-width: 48rem) {
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      margin-inline: auto;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: var(--space-1);
+      padding-inline: var(--space-3);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-link:hover,
+    .category-menu[open] .nav-link--summary {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-link--summary {
+      list-style: none;
+    }
+
+    .nav-link--summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .category-menu {
+      position: relative;
+    }
+
+    .category-menu[open] .nav-link--summary svg {
+      transform: rotate(180deg);
+    }
+
+    .category-menu__panel {
+      position: absolute;
+      top: calc(100% + var(--space-2));
+      left: 50%;
+      width: 22rem;
+      padding: var(--space-3);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-lg);
+      transform: translateX(-50%);
+    }
+
+    .category-menu__title {
+      padding: var(--space-2);
+      color: var(--text-tertiary);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      letter-spacing: var(--letter-spacing-wide);
+      text-transform: uppercase;
+    }
+
+    .category-list {
+      display: grid;
+      gap: var(--space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .category-link {
+      display: grid;
+      gap: var(--space-1);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+      text-decoration: none;
+    }
+
+    .category-link:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .category-link small,
+    .category-menu__empty {
+      color: var(--text-secondary);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-regular);
+      line-height: var(--line-height-normal);
+    }
+
+    .category-menu__empty {
+      padding: var(--space-3) var(--space-2);
+    }
+
+    .desktop-only,
+    .desktop-github {
+      display: inline-flex;
+    }
+
+    .search-trigger {
+      border-color: var(--border-subtle);
+      background: var(--surface-default);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .search-shortcut {
+      display: inline-grid;
+      min-width: 1.4rem;
+      height: 1.4rem;
+      place-items: center;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs);
+      background: var(--surface-subtle);
+      color: var(--text-tertiary);
+      font: inherit;
+      font-size: var(--font-size-xs);
+    }
+
+    .github-link {
+      border-color: var(--border-subtle);
+      background: var(--surface-default);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .menu-trigger,
+    .mobile-nav {
+      display: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .site-header__actions {
+      gap: var(--space-2);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .site-header,
+    .header-action,
+    .search-dialog,
+    .search-field,
+    .category-menu__panel {
+      border-color: CanvasText;
+    }
+  }
+</style>

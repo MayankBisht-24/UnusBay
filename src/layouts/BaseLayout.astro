@@ -1,0 +1,196 @@
+---
+import "../styles/globals.css";
+import SiteFooter from "../components/navigation/SiteFooter.astro";
+import SiteHeader from "../components/navigation/SiteHeader.astro";
+
+type JsonPrimitive = boolean | null | number | string;
+
+export type JsonLdValue =
+  | JsonPrimitive
+  | JsonLdValue[]
+  | { [key: string]: JsonLdValue };
+
+export interface SocialImage {
+  alt: string;
+  height?: number;
+  type?: string;
+  url: string | URL;
+  width?: number;
+}
+
+export interface OpenGraphMetadata {
+  image?: SocialImage;
+  locale?: string;
+  title?: string;
+  type?: "article" | "profile" | "website";
+}
+
+export interface RobotsMetadata {
+  follow?: boolean;
+  index?: boolean;
+  noarchive?: boolean;
+  noimageindex?: boolean;
+}
+
+export interface TwitterMetadata {
+  creator?: `@${string}`;
+  site?: `@${string}`;
+}
+
+export interface Props {
+  canonical?: string | URL;
+  container?: "content" | "narrow" | "none" | "shell";
+  description?: string;
+  jsonLd?: JsonLdValue | JsonLdValue[];
+  language?: string;
+  openGraph?: OpenGraphMetadata;
+  robots?: RobotsMetadata;
+  theme?: "dark" | "light" | "system";
+  title?: string;
+  twitter?: TwitterMetadata;
+}
+
+const SITE_NAME = "UnusBay";
+const DEFAULT_TITLE = "UnusBay — Fast, private online tools";
+const DEFAULT_DESCRIPTION =
+  "Fast, accessible, privacy-focused online tools that work across every device.";
+
+const {
+  canonical,
+  container = "shell",
+  description = DEFAULT_DESCRIPTION,
+  jsonLd,
+  language = "en",
+  openGraph = {},
+  robots = {},
+  theme = "system",
+  title = DEFAULT_TITLE,
+  twitter = {},
+} = Astro.props;
+
+const canonicalUrl = new URL(
+  canonical?.toString() ?? Astro.url.pathname,
+  Astro.site ?? Astro.url.origin,
+);
+const socialImageUrl = openGraph.image
+  ? new URL(openGraph.image.url.toString(), canonicalUrl)
+  : undefined;
+const htmlClass = theme === "system" ? undefined : `theme-${theme}`;
+const colorScheme = theme === "system" ? "light dark" : theme;
+const containerClass =
+  container === "none" ? undefined : `container-${container}`;
+const robotsContent = [
+  robots.index === false ? "noindex" : "index",
+  robots.follow === false ? "nofollow" : "follow",
+  robots.noarchive ? "noarchive" : undefined,
+  robots.noimageindex ? "noimageindex" : undefined,
+]
+  .filter(Boolean)
+  .join(", ");
+const jsonLdEntries = jsonLd
+  ? Array.isArray(jsonLd)
+    ? jsonLd
+    : [jsonLd]
+  : [];
+const serializeJsonLd = (value: JsonLdValue): string =>
+  JSON.stringify(value)
+    .replaceAll("<", "\\u003c")
+    .replaceAll(">", "\\u003e")
+    .replaceAll("&", "\\u0026");
+---
+
+<!doctype html>
+<html lang={language} class={htmlClass} data-theme-mode={theme}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    <meta name="color-scheme" content={colorScheme} />
+    {theme === "system" ? (
+      <>
+        <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#080d1a" media="(prefers-color-scheme: dark)" />
+      </>
+    ) : (
+      <meta name="theme-color" content={theme === "dark" ? "#080d1a" : "#f8fafc"} />
+    )}
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        if (root.dataset.themeMode !== "system") return;
+        try {
+          const savedTheme = localStorage.getItem("unusbay-theme");
+          if (savedTheme === "dark" || savedTheme === "light") {
+            root.classList.add(`theme-${savedTheme}`);
+          }
+        } catch {
+          // System preference remains the safe fallback when storage is unavailable.
+        }
+      })();
+    </script>
+
+    <title>{title}</title>
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={openGraph.type ?? "website"} />
+    <meta property="og:title" content={openGraph.title ?? title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={openGraph.locale ?? "en_US"} />
+    {socialImageUrl && <meta property="og:image" content={socialImageUrl} />}
+    {openGraph.image && <meta property="og:image:alt" content={openGraph.image.alt} />}
+    {openGraph.image?.width && <meta property="og:image:width" content={openGraph.image.width.toString()} />}
+    {openGraph.image?.height && <meta property="og:image:height" content={openGraph.image.height.toString()} />}
+    {openGraph.image?.type && <meta property="og:image:type" content={openGraph.image.type} />}
+
+    <meta name="twitter:card" content={socialImageUrl ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={openGraph.title ?? title} />
+    <meta name="twitter:description" content={description} />
+    {socialImageUrl && <meta name="twitter:image" content={socialImageUrl} />}
+    {openGraph.image && <meta name="twitter:image:alt" content={openGraph.image.alt} />}
+    {twitter.site && <meta name="twitter:site" content={twitter.site} />}
+    {twitter.creator && <meta name="twitter:creator" content={twitter.creator} />}
+
+    {jsonLdEntries.map((entry) => (
+      <script type="application/ld+json" set:html={serializeJsonLd(entry)} />
+    ))}
+
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    {Astro.slots.has("header") ? <slot name="header" /> : <SiteHeader />}
+    <main id="main-content" class={containerClass} tabindex="-1">
+      <slot />
+    </main>
+    {Astro.slots.has("footer") ? <slot name="footer" /> : <SiteFooter />}
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    z-index: 100;
+    top: var(--space-3);
+    left: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--surface-inverse);
+    color: var(--text-inverse);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    transform: translateY(calc(-100% - var(--space-6)));
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .skip-link:focus-visible {
+    color: var(--text-inverse);
+    transform: translateY(0);
+  }
+</style>
